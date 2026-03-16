@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="theme-color" content="#1B5E20"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="NightShift Diet"/>
+<meta name="description" content="Night Shift Worker Diet & AI Nutrition Tracker"/>
+<link rel="manifest" href="manifest.json"/>
+<link rel="apple-touch-icon" href="icons/icon-192.png"/>
+<title>🌙 NightShift Diet Tracker</title>
+<style>
+:root{--green:#1B5E20;--green2:#2E7D32;--green3:#E8F5E9;--orange:#E65100;--orange2:#FFF3E0;--blue:#1565C0;--blue2:#E3F2FD;--red:#B71C1C;--red2:#FFEBEE;--purple:#6A1B9A;--purple2:#F3E5F5;--teal:#004D40;--teal2:#E0F2F1;--gray:#757575;--bg:#FFFFFF;--bg2:#F5F5F5;--bg3:#EEEEEE;--text:#212121;--text2:#616161;--text3:#9E9E9E;--border:#E0E0E0;--shadow:rgba(0,0,0,0.1);--radius:12px}
+@media(prefers-color-scheme:dark){:root{--bg:#121212;--bg2:#1E1E1E;--bg3:#2A2A2A;--text:#FFFFFF;--text2:#BBBBBB;--text3:#888888;--border:#333333;--shadow:rgba(0,0,0,0.4);--green3:#1B3A1F;--orange2:#2A1A00;--blue2:#0A1929;--red2:#2A0A0A;--purple2:#1A0A2A;--teal2:#001A17}}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:80px;max-width:480px;margin:0 auto}
+/* HEADER */
+.header{background:var(--green);padding:14px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:50;box-shadow:0 2px 8px var(--shadow)}
+.header-icon{font-size:26px}
+.header h1{color:#fff;font-size:16px;font-weight:600;line-height:1.2}
+.header p{color:#A5D6A7;font-size:11px;margin-top:1px}
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:12px 12px 0}
+.scard{background:var(--bg2);border-radius:10px;padding:10px 6px;text-align:center}
+.slabel{font-size:10px;color:var(--text3);margin-bottom:3px}
+.sval{font-size:18px;font-weight:700}
+.starget{font-size:9px;color:var(--text3);margin-top:1px}
+.pbar{height:4px;border-radius:2px;background:var(--border);margin-top:5px;overflow:hidden}
+.pfill{height:100%;border-radius:2px;transition:width 0.5s}
+/* SECTION */
+.section{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);margin:10px 12px 0;padding:14px}
+.stitle{font-size:11px;font-weight:600;color:var(--text2);margin-bottom:10px;text-transform:uppercase;letter-spacing:0.6px}
+/* MEAL TABS */
+.meal-tabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
+.mtab{padding:5px 10px;border-radius:20px;font-size:12px;border:1px solid var(--border);background:var(--bg2);color:var(--text2);cursor:pointer}
+.mtab.active{background:var(--green2);color:#fff;border-color:var(--green2)}
+/* SEARCH */
+.search-wrap{position:relative;margin-bottom:8px}
+.search-input{width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:10px;font-size:14px;background:var(--bg);color:var(--text);outline:none}
+.search-input:focus{border-color:var(--green2)}
+.sugs{position:absolute;top:100%;left:0;right:0;background:var(--bg);border:1px solid var(--border);border-radius:10px;margin-top:3px;z-index:100;max-height:230px;overflow-y:auto;box-shadow:0 6px 20px var(--shadow);display:none}
+.sug-item{padding:10px 14px;cursor:pointer;font-size:13px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border)}
+.sug-item:last-child{border-bottom:none}
+.sug-item:active{background:var(--bg2)}
+.sug-meta{font-size:11px;color:var(--text3)}
+.scat{font-size:9px;padding:2px 5px;border-radius:6px;margin-left:4px;font-weight:600}
+.cat-si{background:var(--orange2);color:var(--orange)}.cat-ni{background:var(--green3);color:var(--green2)}
+.cat-ch{background:var(--blue2);color:var(--blue)}.cat-pr{background:var(--purple2);color:var(--purple)}
+.cat-jk{background:var(--red2);color:var(--red)}.cat-sw{background:#FCE4EC;color:#880E4F}
+.cat-st{background:var(--teal2);color:var(--teal)}
+/* QUICK ADD */
+.quick-add{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+.qbtn{padding:5px 10px;border-radius:20px;border:1px solid var(--border);font-size:11px;background:var(--bg2);color:var(--text2);cursor:pointer}
+.qbtn:active{background:var(--green3);border-color:var(--green2);color:var(--green2)}
+/* FOOD LIST */
+.food-list{max-height:180px;overflow-y:auto}
+.fitem{display:flex;align-items:center;padding:8px 10px;border-radius:8px;margin-bottom:4px;background:var(--bg2);gap:8px}
+.fname{flex:1;font-size:12px;line-height:1.4}
+.fmeal-tag{font-size:10px;color:var(--text3)}
+.fmacros{display:flex;gap:6px;font-size:11px;color:var(--text2);align-items:center;flex-shrink:0}
+.badge{padding:2px 6px;border-radius:8px;font-size:10px;font-weight:600}
+.bg{background:var(--green3);color:var(--green2)}.br{background:var(--red2);color:var(--red)}
+.delbtn{background:none;border:none;color:var(--text3);cursor:pointer;font-size:18px;padding:0 2px;flex-shrink:0;line-height:1}
+/* WATER */
+.water-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wcirc{width:32px;height:32px;border-radius:50%;border:2.5px solid var(--green2);background:transparent;display:flex;align-items:center;justify-content:center;font-size:12px;cursor:pointer;transition:all 0.2s}
+.wcirc.wfill{background:var(--green2);color:#fff}
+/* CRAVING */
+.craving-btns{display:flex;gap:6px;flex-wrap:wrap}
+.cbtn{padding:7px 12px;border-radius:20px;font-size:12px;cursor:pointer;border:1px solid var(--border);background:var(--bg2);color:var(--text)}
+.cbtn.resisted{background:var(--green3);border-color:var(--green2);color:var(--green2)}
+.cbtn.gave-in{background:var(--red2);border-color:var(--red);color:var(--red)}
+/* BROWSE DB */
+.db-tabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
+.dtab{padding:5px 11px;border-radius:20px;font-size:11px;cursor:pointer;border:1px solid var(--border);background:var(--bg2);color:var(--text2)}
+.dtab.active{border-color:var(--green2);color:var(--green2);background:var(--green3)}
+.db-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;max-height:220px;overflow-y:auto}
+.ditem{padding:9px;border-radius:8px;background:var(--bg2);cursor:pointer;border:1px solid var(--border)}
+.ditem:active{border-color:var(--green2);background:var(--green3)}
+.dname{font-size:12px;font-weight:600;margin-bottom:2px}
+.dmeta{font-size:10px;color:var(--text3)}
+/* AI BOX */
+.ai-btn{width:100%;padding:13px;border-radius:10px;border:none;background:var(--green2);color:#fff;font-size:14px;cursor:pointer;margin-bottom:10px;font-weight:600;letter-spacing:0.2px}
+.ai-btn:active{background:var(--green);transform:scale(0.99)}
+.ai-btn:disabled{background:var(--border);color:var(--text3);cursor:not-allowed;transform:none}
+.ai-box{background:var(--bg2);border-radius:10px;padding:14px;min-height:80px;font-size:13px;line-height:1.8;color:var(--text);white-space:pre-wrap}
+/* QUANTITY MODAL */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:200;align-items:flex-end;justify-content:center}
+.overlay.show{display:flex}
+.qty-sheet{background:var(--bg);border-radius:20px 20px 0 0;padding:20px 18px;width:100%;max-width:480px;max-height:85vh;overflow-y:auto;animation:slideUp 0.3s ease}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.sheet-handle{width:36px;height:4px;border-radius:2px;background:var(--border);margin:0 auto 16px}
+.qname{font-size:17px;font-weight:700;margin-bottom:4px}
+.qmeta{font-size:12px;color:var(--text2);margin-bottom:14px;line-height:1.6}
+.qopts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.qopt{padding:9px 16px;border-radius:22px;border:1.5px solid var(--border);font-size:13px;cursor:pointer;background:var(--bg2);color:var(--text)}
+.qopt.sel,.qopt:active{background:var(--green2);color:#fff;border-color:var(--green2)}
+.qcustom{display:flex;gap:8px;align-items:center;margin-bottom:14px}
+.qcustom input{flex:1;padding:10px 12px;border:1.5px solid var(--border);border-radius:10px;font-size:14px;background:var(--bg);color:var(--text)}
+.qcustom span{font-size:13px;color:var(--text2);flex-shrink:0}
+.qbtns{display:flex;gap:10px}
+.qconfirm{flex:1;padding:13px;border-radius:10px;border:none;background:var(--green2);color:#fff;font-size:15px;font-weight:600;cursor:pointer}
+.qcancel{padding:13px 18px;border-radius:10px;border:1.5px solid var(--border);background:transparent;color:var(--text2);font-size:14px;cursor:pointer}
+/* TOAST */
+.toast{position:fixed;bottom:90px;left:12px;right:12px;background:var(--green);color:#fff;padding:12px 16px;border-radius:12px;font-size:13px;z-index:300;transform:translateY(150px);transition:transform 0.35s;text-align:center;line-height:1.5;box-shadow:0 4px 16px var(--shadow)}
+.toast.show{transform:translateY(0)}
+.toast.junk{background:var(--red)}
+.toast.water{background:var(--blue)}
+/* BOTTOM NAV */
+.bnav{position:fixed;bottom:0;left:0;right:0;background:var(--bg);border-top:1px solid var(--border);display:flex;max-width:480px;margin:0 auto;z-index:50}
+.bnav-item{flex:1;padding:10px 4px;text-align:center;cursor:pointer;font-size:9px;color:var(--text3)}
+.bnav-item.active{color:var(--green2)}
+.bnav-icon{font-size:20px;margin-bottom:2px}
+/* TABS */
+.tab-page{display:none}.tab-page.active{display:block}
+/* PROGRESS RING */
+.progress-circle{display:flex;justify-content:center;padding:16px 0 8px}
+svg.ring{transform:rotate(-90deg)}
+.ring-bg{fill:none;stroke:var(--border);stroke-width:8}
+.ring-fill{fill:none;stroke:var(--green2);stroke-width:8;stroke-linecap:round;transition:stroke-dashoffset 0.5s}
+.ring-center{text-anchor:middle;dominant-baseline:middle;fill:var(--text)}
+/* TIPS PAGE */
+.tip-card{background:var(--green3);border:1px solid var(--green2);border-radius:12px;padding:14px;margin-bottom:10px}
+.tip-title{font-size:13px;font-weight:600;color:var(--green2);margin-bottom:6px}
+.tip-body{font-size:12px;color:var(--text2);line-height:1.7}
+.typing-dots::after{content:'';animation:dots 1s steps(3,end) infinite}
+@keyframes dots{0%,25%{content:'.'}50%{content:'..'}75%,100%{content:'...'}}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-icon">🌙</div>
+  <div>
+    <h1>NightShift Diet Tracker</h1>
+    <p>AI Coach · 200+ South Indian, North Indian & Chinese foods</p>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bnav">
+  <div class="bnav-item active" onclick="goTab('home')" id="nav-home">
+    <div class="bnav-icon">🏠</div>Home
+  </div>
+  <div class="bnav-item" onclick="goTab('log')" id="nav-log">
+    <div class="bnav-icon">➕</div>Log Food
+  </div>
+  <div class="bnav-item" onclick="goTab('browse')" id="nav-browse">
+    <div class="bnav-icon">🍱</div>Browse
+  </div>
+  <div class="bnav-item" onclick="goTab('ai')" id="nav-ai">
+    <div class="bnav-icon">🤖</div>AI Coach
+  </div>
+  <div class="bnav-item" onclick="goTab('tips')" id="nav-tips">
+    <div class="bnav-icon">💡</div>Tips
+  </div>
+</nav>
+
+<!-- HOME TAB -->
+<div class="tab-page active" id="tab-home">
+  <div class="stats">
+    <div class="scard"><div class="slabel">Protein</div><div class="sval" id="sP" style="color:#2E7D32">0g</div><div class="starget">/ 110g</div><div class="pbar"><div class="pfill" id="bP" style="background:#2E7D32;width:0%"></div></div></div>
+    <div class="scard"><div class="slabel">Calories</div><div class="sval" id="sC" style="color:#1565C0">0</div><div class="starget">/ 1800</div><div class="pbar"><div class="pfill" id="bC" style="background:#1565C0;width:0%"></div></div></div>
+    <div class="scard"><div class="slabel">Water</div><div class="sval" id="sW" style="color:#0277BD">0L</div><div class="starget">/ 3L</div><div class="pbar"><div class="pfill" id="bW" style="background:#0277BD;width:0%"></div></div></div>
+    <div class="scard"><div class="slabel">Junk</div><div class="sval" id="sJ" style="color:#C62828">0</div><div class="starget" id="jlbl">Keep 0!</div><div class="pbar"><div class="pfill" id="bJ" style="background:#C62828;width:0%"></div></div></div>
+  </div>
+
+  <div class="section">
+    <div class="stitle">Today's Protein Progress</div>
+    <div class="progress-circle">
+      <svg class="ring" width="130" height="130" viewBox="0 0 130 130">
+        <circle class="ring-bg" cx="65" cy="65" r="56"/>
+        <circle class="ring-fill" id="ringFill" cx="65" cy="65" r="56" stroke-dasharray="351.86" stroke-dashoffset="351.86"/>
+        <text x="65" y="58" font-size="22" font-weight="700" class="ring-center" id="ringVal">0g</text>
+        <text x="65" y="78" font-size="11" class="ring-center" style="fill:var(--text2)">of 110g</text>
+      </svg>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="stitle">Water Intake <span style="font-size:10px;font-weight:400;color:var(--text3)">(tap · each = 300ml)</span></div>
+    <div class="water-row">
+      <div style="display:flex;gap:5px;flex-wrap:wrap" id="wCircles"></div>
+      <span id="wLbl" style="font-size:12px;color:var(--text2)">0 / 3L</span>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="stitle">Craving Check</div>
+    <div class="craving-btns">
+      <button class="cbtn" id="cb0" onclick="logCraving(0)">No craving today</button>
+      <button class="cbtn" id="cb1" onclick="logCraving(1)">Resisted craving! 💪</button>
+      <button class="cbtn" id="cb2" onclick="logCraving(2)">Ate junk 😔</button>
+    </div>
+    <div id="cmsg" style="margin-top:8px;font-size:12px;line-height:1.5"></div>
+    <div id="streakDiv" style="display:none;margin-top:6px;font-size:13px;color:#E65100;font-weight:600"></div>
+  </div>
+
+  <div class="section">
+    <div class="stitle">Today's Food Log</div>
+    <div class="food-list" id="foodList">
+      <div style="text-align:center;padding:16px;color:var(--text3);font-size:13px">Tap "Log Food" below to start tracking!</div>
+    </div>
+  </div>
+</div>
+
+<!-- LOG FOOD TAB -->
+<div class="tab-page" id="tab-log">
+  <div class="section" style="margin-top:12px">
+    <div class="stitle">Select Meal Time</div>
+    <div class="meal-tabs" id="mealTabs">
+      <button class="mtab active" onclick="selMeal('Pre-Shift')">Pre-Shift</button>
+      <button class="mtab" onclick="selMeal('During Shift')">During Shift</button>
+      <button class="mtab" onclick="selMeal('Post-Shift')">Post-Shift</button>
+      <button class="mtab" onclick="selMeal('Evening')">Evening</button>
+      <button class="mtab" onclick="selMeal('Snack')">Snack</button>
+    </div>
+    <div class="stitle">Search Food</div>
+    <div class="search-wrap">
+      <input type="text" class="search-input" id="fsearch" placeholder="Type: idli, chicken curry, fried rice..." autocomplete="off" oninput="onSearch()" onkeydown="onKey(event)"/>
+      <div class="sugs" id="sugs"></div>
+    </div>
+    <div class="stitle">Quick Add for this Meal</div>
+    <div class="quick-add" id="quickAdd"></div>
+  </div>
+</div>
+
+<!-- BROWSE TAB -->
+<div class="tab-page" id="tab-browse">
+  <div class="section" style="margin-top:12px">
+    <div class="stitle">Browse All Foods</div>
+    <div class="db-tabs" id="dbTabs">
+      <button class="dtab active" onclick="switchDb('South Indian')">South Indian</button>
+      <button class="dtab" onclick="switchDb('Tiffin')">Tiffin</button>
+      <button class="dtab" onclick="switchDb('Rice Dishes')">Rice</button>
+      <button class="dtab" onclick="switchDb('Curries')">Curries</button>
+      <button class="dtab" onclick="switchDb('Non-Veg')">Non-Veg</button>
+      <button class="dtab" onclick="switchDb('North Indian')">North Indian</button>
+      <button class="dtab" onclick="switchDb('Chinese')">Chinese</button>
+      <button class="dtab" onclick="switchDb('Street Food')">Street Food</button>
+      <button class="dtab" onclick="switchDb('Sweets')">Sweets</button>
+      <button class="dtab" onclick="switchDb('Junk Food')">Junk Food</button>
+      <button class="dtab" onclick="switchDb('Proteins')">Proteins</button>
+    </div>
+    <div class="db-grid" id="dbGrid"></div>
+  </div>
+</div>
+
+<!-- AI COACH TAB -->
+<div class="tab-page" id="tab-ai">
+  <div class="section" style="margin-top:12px">
+    <div class="stitle">AI Nutrition Coach</div>
+    <button class="ai-btn" id="aiBtn" onclick="getAI()">🤖 Get AI Analysis for Today</button>
+    <div class="ai-box" id="aiBox">Log your meals first, then tap the button above.
+
+Your AI Coach (powered by Claude AI) will tell you:
+• How much protein you are still missing today
+• Which South Indian foods to eat right now
+• What to eat for your next meal
+• Night-shift specific tips just for you!</div>
+  </div>
+</div>
+
+<!-- TIPS TAB -->
+<div class="tab-page" id="tab-tips">
+  <div style="padding:12px">
+    <div class="tip-card">
+      <div class="tip-title">🌙 Why Night Shift Makes You Fat</div>
+      <div class="tip-body">Night shifts disrupt your body clock, raise cortisol (fat-storing hormone) and increase hunger hormones by up to 24%. This is why 13 years of night shift has made weight management harder — it's biology, not just willpower.</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-title">🍚 Fix the Rice Problem First</div>
+      <div class="tip-body">Large rice meals → blood sugar spike → crash after 1-2 hours → intense cravings. Cut rice portion by HALF and replace with dal, sambar, or protein. This one change will reduce cravings dramatically.</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-title">🥜 Beat Biscuit Cravings at Night</div>
+      <div class="tip-body">Pack these in your pocket before every shift: roasted chana (30g), roasted makhana (1 cup), or 10-12 almonds. When craving hits, drink 1 full glass of water and wait 10 minutes — half the cravings disappear.</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-title">🥚 Best Post-Shift Meal (After Night Shift)</div>
+      <div class="tip-body">Keep it LIGHT. 2 boiled eggs + 1 fruit + green tea or black coffee. Eating heavy rice after your shift is the #1 reason for weight gain in night shift workers. Prepare eggs the night before.</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-title">💧 Drink More Than You Think</div>
+      <div class="tip-body">Night shift workers dehydrate faster. Many cravings are actually thirst in disguise. Increase from 2L to 3L. Try jeera water (cumin boiled in water) — it suppresses appetite naturally.</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-title">🏋️ Best Time to Exercise</div>
+      <div class="tip-body">Work out AFTER sleeping, not directly after your shift. On extreme fatigue days, sleep wins over workout — sleep deprivation raises cortisol which stores belly fat. Consistency over intensity: 30 min walk 5x/week beats 1 intense session.</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-title">🎯 Your Weekly Protein Target</div>
+      <div class="tip-body">You need 110g protein daily. Best South Indian sources: nattu kozhi curry (28g), fish curry (22g), egg curry (14g), curd rice (8g), bisi bele bath (8g), kadala curry (10g), pesarattu (7g). Eat 2-3 of these daily!</div>
+    </div>
+  </div>
+</div>
+
+<!-- QUANTITY BOTTOM SHEET -->
+<div class="overlay" id="qOverlay" onclick="closeQOutside(event)">
+  <div class="qty-sheet">
+    <div class="sheet-handle"></div>
+    <div class="qname" id="qName"></div>
+    <div class="qmeta" id="qMeta"></div>
+    <div style="font-size:12px;color:var(--text2);margin-bottom:8px;font-weight:600">How much did you eat?</div>
+    <div class="qopts" id="qOpts"></div>
+    <div class="qcustom">
+      <input type="number" id="qCustom" placeholder="Custom amount" min="0.5" step="0.5"/>
+      <span id="qUnit"></span>
+    </div>
+    <div class="qbtns">
+      <button class="qcancel" onclick="closeQ()">Cancel</button>
+      <button class="qconfirm" onclick="confirmQ()">✓ Add to Log</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════
+// COMPLETE FOOD DATABASE
+// ══════════════════════════════
+const F={
+'Idli':{g:'si',sub:'tf',u:'pieces',p:2,c:39,o:[2,3,4,6],junk:0,tip:'Steamed & light — perfect post-shift!'},
+'Dosa (plain)':{g:'si',sub:'tf',u:'pieces',p:3,c:112,o:[1,2,3],junk:0,tip:'Great — skip extra ghee.'},
+'Masala Dosa':{g:'si',sub:'tf',u:'pieces',p:4,c:168,o:[1,2],junk:0,tip:'Filling — eat with sambar.'},
+'Rava Dosa':{g:'si',sub:'tf',u:'pieces',p:3,c:140,o:[1,2,3],junk:0,tip:'Crispy and lighter.'},
+'Set Dosa':{g:'si',sub:'tf',u:'pieces',p:3,c:95,o:[2,3,4],junk:0,tip:'Soft — easy to digest.'},
+'Neer Dosa':{g:'si',sub:'tf',u:'pieces',p:2,c:80,o:[2,3,4,6],junk:0,tip:'Very light — ideal post-shift.'},
+'Ghee Dosa':{g:'si',sub:'tf',u:'pieces',p:3,c:190,o:[1,2],junk:0,tip:'Higher fat — limit to 1.'},
+'Adai':{g:'si',sub:'tf',u:'pieces',p:7,c:130,o:[1,2,3],junk:0,tip:'Lentil dosa — excellent protein!'},
+'Pesarattu':{g:'si',sub:'tf',u:'pieces',p:7,c:130,o:[1,2,3],junk:0,tip:'Green moong — best protein dosa!'},
+'Ragi Dosa':{g:'si',sub:'tf',u:'pieces',p:3,c:100,o:[2,3,4],junk:0,tip:'Calcium-rich — great for weight loss.'},
+'Wheat Dosa':{g:'si',sub:'tf',u:'pieces',p:3,c:110,o:[2,3,4],junk:0,tip:'Healthier than maida dosa.'},
+'Uttapam':{g:'si',sub:'tf',u:'pieces',p:4,c:130,o:[1,2,3],junk:0,tip:'Thick dosa with veggies — nutritious.'},
+'Onion Uttapam':{g:'si',sub:'tf',u:'pieces',p:4,c:135,o:[1,2],junk:0,tip:'Filling and tasty.'},
+'Upma':{g:'si',sub:'tf',u:'cups',p:4,c:165,o:[1,2],junk:0,tip:'Good post-shift breakfast.'},
+'Rava Upma':{g:'si',sub:'tf',u:'cups',p:4,c:160,o:[1,2],junk:0,tip:'Add peanuts for protein.'},
+'Semiya Upma':{g:'si',sub:'tf',u:'cups',p:4,c:180,o:[1,2],junk:0,tip:'Light and easy.'},
+'Pongal':{g:'si',sub:'tf',u:'cups',p:7,c:220,o:[1,2],junk:0,tip:'Rice + dal — protein-rich!'},
+'Ven Pongal':{g:'si',sub:'tf',u:'cups',p:7,c:230,o:[1,2],junk:0,tip:'Filling — great pre-shift.'},
+'Poha':{g:'si',sub:'tf',u:'cups',p:3,c:170,o:[1,2],junk:0,tip:'Light — perfect post-shift.'},
+'Appam':{g:'si',sub:'tf',u:'pieces',p:2,c:90,o:[2,3,4],junk:0,tip:'Fermented — good for gut!'},
+'Idiyappam':{g:'si',sub:'tf',u:'pieces',p:2,c:100,o:[2,3,4],junk:0,tip:'Light rice noodles.'},
+'Puttu':{g:'si',sub:'tf',u:'cylinders',p:3,c:165,o:[1,2,3],junk:0,tip:'Add kadala for protein.'},
+'Akki Roti':{g:'si',sub:'tf',u:'pieces',p:3,c:130,o:[1,2,3],junk:0,tip:'Karnataka rice flour roti.'},
+'Paniyaram':{g:'si',sub:'tf',u:'pieces',p:2,c:60,o:[4,6,8],junk:0,tip:'Eat 4-6 pieces.'},
+'Ragi Mudde':{g:'si',sub:'tf',u:'pieces',p:4,c:150,o:[1,2,3],junk:0,tip:'Best for weight loss!'},
+'Vada':{g:'si',sub:'tf',u:'pieces',p:3,c:200,o:[1,2,3],junk:1,tip:'Deep fried — swap with idli.'},
+'Medu Vada':{g:'si',sub:'tf',u:'pieces',p:3,c:200,o:[1,2,3],junk:1,tip:'Fried — occasional only.'},
+'Dahi Vada':{g:'si',sub:'tf',u:'pieces',p:6,c:220,o:[1,2],junk:1,tip:'Curd adds protein.'},
+'Curd Rice':{g:'si',sub:'rc',u:'cups',p:8,c:220,o:[1,2],junk:0,tip:'Best post-shift meal — cooling!'},
+'Sambar Rice':{g:'si',sub:'rc',u:'cups',p:9,c:280,o:[1,2],junk:0,tip:'Complete balanced meal.'},
+'Tamarind Rice':{g:'si',sub:'rc',u:'cups',p:4,c:280,o:[1,2],junk:0,tip:'High carbs — limit to 1 cup.'},
+'Lemon Rice':{g:'si',sub:'rc',u:'cups',p:4,c:250,o:[1,2],junk:0,tip:'Add peanuts for protein.'},
+'Coconut Rice':{g:'si',sub:'rc',u:'cups',p:4,c:290,o:[1,2],junk:0,tip:'High fat — eat less.'},
+'Tomato Rice':{g:'si',sub:'rc',u:'cups',p:4,c:240,o:[1,2],junk:0,tip:'Good lycopene source.'},
+'Bisi Bele Bath':{g:'si',sub:'rc',u:'cups',p:8,c:280,o:[1,2],junk:0,tip:'Dal + rice — complete meal!'},
+'Chicken Biryani':{g:'si',sub:'rc',u:'cups',p:22,c:380,o:[1,2],junk:0,tip:'High protein — great pre-shift!'},
+'Mutton Biryani':{g:'si',sub:'rc',u:'cups',p:24,c:400,o:[1,2],junk:0,tip:'Heavy — eat before shift.'},
+'Egg Biryani':{g:'si',sub:'rc',u:'cups',p:16,c:360,o:[1,2],junk:0,tip:'Good protein option!'},
+'Thalappakatti Biryani':{g:'si',sub:'rc',u:'cups',p:22,c:390,o:[1,2],junk:0,tip:'Dindigul style classic!'},
+'Kothu Parotta':{g:'si',sub:'rc',u:'plates',p:16,c:520,o:[1,2],junk:0,tip:'High cal — only pre-shift.'},
+'Sambar':{g:'si',sub:'cu',u:'cups',p:4,c:80,o:[1,2,3],junk:0,tip:'Drink extra — good protein!'},
+'Rasam':{g:'si',sub:'cu',u:'cups',p:1,c:35,o:[1,2,3],junk:0,tip:'Great for digestion.'},
+'Avial':{g:'si',sub:'cu',u:'cups',p:4,c:150,o:[1,2],junk:0,tip:'Loaded with vegetables!'},
+'Kootu':{g:'si',sub:'cu',u:'cups',p:6,c:160,o:[1,2],junk:0,tip:'Dal + vegetables — nutritious.'},
+'Kadala Curry':{g:'si',sub:'cu',u:'cups',p:10,c:200,o:[1,2],junk:0,tip:'Black chickpea — excellent protein!'},
+'Mor Kuzhambu':{g:'si',sub:'cu',u:'cups',p:4,c:90,o:[1,2],junk:0,tip:'Buttermilk curry — cooling.'},
+'Puli Kuzhambu':{g:'si',sub:'cu',u:'cups',p:2,c:80,o:[1,2],junk:0,tip:'Tamarind — good for digestion.'},
+'Milagu Kuzhambu':{g:'si',sub:'cu',u:'cups',p:2,c:90,o:[1,2],junk:0,tip:'Pepper curry — immunity booster!'},
+'Paruppu':{g:'si',sub:'cu',u:'cups',p:9,c:150,o:[1,2],junk:0,tip:'Plain dal — eat daily!'},
+'Beans Poriyal':{g:'si',sub:'cu',u:'cups',p:3,c:80,o:[1,2],junk:0,tip:'High fibre — great side dish.'},
+'Cabbage Poriyal':{g:'si',sub:'cu',u:'cups',p:2,c:60,o:[1,2],junk:0,tip:'Low calorie — eat freely.'},
+'Drumstick Curry':{g:'si',sub:'cu',u:'cups',p:3,c:100,o:[1,2],junk:0,tip:'Moringa — immunity booster!'},
+'Vazhapoo Curry':{g:'si',sub:'cu',u:'cups',p:3,c:90,o:[1,2],junk:0,tip:'Banana flower — iron-rich!'},
+'Fish Curry (South)':{g:'si',sub:'nv',u:'servings',p:22,c:200,o:[1,2],junk:0,tip:'High protein — eat 3x a week!'},
+'Prawn Curry':{g:'si',sub:'nv',u:'servings',p:20,c:180,o:[1,2],junk:0,tip:'Excellent lean protein!'},
+'Fish Fry':{g:'si',sub:'nv',u:'pieces',p:18,c:180,o:[1,2,3],junk:0,tip:'Good protein choice.'},
+'Chicken Chettinad':{g:'si',sub:'nv',u:'servings',p:27,c:290,o:[1,2],junk:0,tip:'Spicy classic — excellent protein.'},
+'Chicken 65':{g:'si',sub:'nv',u:'pieces',p:18,c:280,o:[4,6,8],junk:1,tip:'Deep fried — eat grilled instead.'},
+'Pepper Chicken':{g:'si',sub:'nv',u:'servings',p:27,c:260,o:[1,2],junk:0,tip:'Dry pepper chicken — great!'},
+'Nattu Kozhi Curry':{g:'si',sub:'nv',u:'servings',p:28,c:270,o:[1,2],junk:0,tip:'Country chicken — highest protein!'},
+'Muttai Curry':{g:'si',sub:'nv',u:'cups',p:14,c:220,o:[1,2],junk:0,tip:'Egg curry — budget protein!'},
+'Crab Curry':{g:'si',sub:'nv',u:'servings',p:20,c:200,o:[1,2],junk:0,tip:'Very high protein seafood!'},
+'Sardine Curry':{g:'si',sub:'nv',u:'servings',p:21,c:210,o:[1,2],junk:0,tip:'Cheapest omega-3 fish!'},
+'Boiled Egg':{g:'si',sub:'nv',u:'pieces',p:6,c:77,o:[1,2,3,4],junk:0,tip:'Best post-shift snack!'},
+'Buttermilk':{g:'si',sub:'ac',u:'glasses',p:3,c:40,o:[1,2,3],junk:0,tip:'Drink after meals — digestion!'},
+'Filter Coffee':{g:'si',sub:'ac',u:'cups',p:1,c:45,o:[1,2],junk:0,tip:'Max 2/day — no extra sugar.'},
+'Parotta':{g:'si',sub:'ac',u:'pieces',p:3,c:210,o:[1,2,3],junk:1,tip:'Maida — choose wheat parotta.'},
+'Dal Tadka':{g:'ni',sub:'ni',u:'cups',p:10,c:180,o:[1,2],junk:0,tip:'Eat daily — excellent protein!'},
+'Dal Makhani':{g:'ni',sub:'ni',u:'cups',p:12,c:280,o:[1,2],junk:0,tip:'Great — reduce butter.'},
+'Rajma':{g:'ni',sub:'ni',u:'cups',p:15,c:225,o:[1,2],junk:0,tip:'Best plant protein!'},
+'Chole':{g:'ni',sub:'ni',u:'cups',p:14,c:270,o:[1,2],junk:0,tip:'High fibre + protein!'},
+'Paneer Butter Masala':{g:'ni',sub:'ni',u:'cups',p:15,c:350,o:[1,2],junk:0,tip:'Good protein — reduce cream.'},
+'Palak Paneer':{g:'ni',sub:'ni',u:'cups',p:15,c:280,o:[1,2],junk:0,tip:'Iron + protein — very healthy!'},
+'Chicken Curry':{g:'ni',sub:'ni',u:'servings',p:27,c:250,o:[1,2],junk:0,tip:'Eat 3x a week!'},
+'Tandoori Chicken':{g:'ni',sub:'ni',u:'pieces',p:25,c:200,o:[1,2,3],junk:0,tip:'Best chicken — grilled!'},
+'Chapati':{g:'ni',sub:'ni',u:'pieces',p:3,c:70,o:[1,2,3,4],junk:0,tip:'Max 2-3 per meal.'},
+'Naan':{g:'ni',sub:'ni',u:'pieces',p:4,c:260,o:[1,2],junk:0,tip:'High cal — limit to 1.'},
+'Khichdi':{g:'ni',sub:'ni',u:'cups',p:8,c:220,o:[1,2],junk:0,tip:'Great night meal!'},
+'Moong Dal':{g:'ni',sub:'ni',u:'cups',p:14,c:212,o:[1,2],junk:0,tip:'Easiest to digest.'},
+'Curd / Dahi':{g:'ni',sub:'ni',u:'cups',p:10,c:100,o:[0.5,1,2],junk:0,tip:'Great gut health + protein.'},
+'Veg Fried Rice':{g:'ch',sub:'ch',u:'cups',p:6,c:280,o:[1,2,3],junk:0,tip:'Skip extra sauces.'},
+'Egg Fried Rice':{g:'ch',sub:'ch',u:'cups',p:10,c:320,o:[1,2],junk:0,tip:'Eggs add good protein.'},
+'Chicken Fried Rice':{g:'ch',sub:'ch',u:'cups',p:16,c:350,o:[1,2],junk:0,tip:'Best Chinese for protein.'},
+'Hakka Noodles':{g:'ch',sub:'ch',u:'cups',p:7,c:290,o:[1,2],junk:0,tip:'Ask for less oil.'},
+'Chicken Noodles':{g:'ch',sub:'ch',u:'cups',p:18,c:350,o:[1,2],junk:0,tip:'Good protein — once a week.'},
+'Hot & Sour Soup':{g:'ch',sub:'ch',u:'bowls',p:5,c:80,o:[1,2],junk:0,tip:'Low cal — great starter!'},
+'Sweet Corn Soup':{g:'ch',sub:'ch',u:'bowls',p:4,c:100,o:[1,2],junk:0,tip:'Light and filling.'},
+'Chicken Manchurian':{g:'ch',sub:'ch',u:'servings',p:18,c:250,o:[1,2],junk:1,tip:'Deep fried — limit.'},
+'Chilli Chicken':{g:'ch',sub:'ch',u:'servings',p:22,c:280,o:[1,2],junk:1,tip:'Good protein but fried.'},
+'Pani Puri':{g:'st',sub:'st',u:'pieces',p:1,c:30,o:[4,6,8,12],junk:1,tip:'Empty calories — rare treat.'},
+'Bhel Puri':{g:'st',sub:'st',u:'cups',p:3,c:180,o:[1,2],junk:1,tip:'High sodium.'},
+'Pav Bhaji':{g:'st',sub:'st',u:'plates',p:8,c:400,o:[1],junk:1,tip:'High butter — rarely.'},
+'Vada Pav':{g:'st',sub:'st',u:'pieces',p:5,c:290,o:[1,2],junk:1,tip:'Fried — avoid.'},
+'Corn on the Cob':{g:'st',sub:'st',u:'pieces',p:3,c:130,o:[1,2],junk:0,tip:'Healthy street snack!'},
+'Murukku':{g:'st',sub:'st',u:'pieces',p:2,c:110,o:[2,4,6],junk:1,tip:'Fried — swap with chana.'},
+'Sundal (Chana)':{g:'st',sub:'st',u:'cups',p:8,c:150,o:[0.5,1,2],junk:0,tip:'Great protein snack!'},
+'Pori (Puffed Rice)':{g:'st',sub:'st',u:'cups',p:2,c:110,o:[1,2,3],junk:0,tip:'Light — better than chips!'},
+'Payasam':{g:'sw',sub:'sw',u:'cups',p:4,c:280,o:[0.5,1],junk:1,tip:'High sugar — tiny portion.'},
+'Rava Kesari':{g:'sw',sub:'sw',u:'cups',p:3,c:300,o:[0.5,1],junk:1,tip:'Very high sugar — rare treat.'},
+'Mysore Pak':{g:'sw',sub:'sw',u:'pieces',p:3,c:220,o:[1,2],junk:1,tip:'Pure ghee + sugar — avoid.'},
+'Ladoo':{g:'sw',sub:'sw',u:'pieces',p:3,c:180,o:[1,2],junk:1,tip:'High sugar — 1 piece max.'},
+'Gulab Jamun':{g:'sw',sub:'sw',u:'pieces',p:2,c:150,o:[1,2],junk:1,tip:'Pure sugar syrup — avoid.'},
+'Jalebi':{g:'sw',sub:'sw',u:'pieces',p:1,c:150,o:[1,2,4],junk:1,tip:'Blood sugar crash risk.'},
+'Kozhukattai':{g:'sw',sub:'sw',u:'pieces',p:2,c:90,o:[2,4],junk:0,tip:'Steamed — healthier sweet!'},
+'Biscuits (Parle-G)':{g:'jk',sub:'jk',u:'pieces',p:0.5,c:40,o:[2,5,10],junk:1,tip:'Replace with roasted chana!'},
+'Marie Biscuits':{g:'jk',sub:'jk',u:'pieces',p:0.5,c:30,o:[2,5,10],junk:1,tip:'Swap with makhana.'},
+'Bourbon Biscuits':{g:'jk',sub:'jk',u:'pieces',p:1,c:65,o:[2,4,6],junk:1,tip:'Chocolate cream = pure junk.'},
+'Potato Chips':{g:'jk',sub:'jk',u:'grams',p:2,c:150,o:[20,50,100],junk:1,tip:'One pack = 30 min walk!'},
+'Kurkure':{g:'jk',sub:'jk',u:'grams',p:2,c:160,o:[20,50],junk:1,tip:'High sodium + maida — avoid.'},
+'Maggi Noodles':{g:'jk',sub:'jk',u:'packets',p:7,c:360,o:[0.5,1],junk:1,tip:'Highest sodium — avoid.'},
+'Cold Drink (Cola)':{g:'jk',sub:'jk',u:'glasses',p:0,c:140,o:[1,2],junk:1,tip:'10 teaspoons sugar — never!'},
+'Namkeen':{g:'jk',sub:'jk',u:'grams',p:3,c:180,o:[20,50,100],junk:1,tip:'High sodium — swap with nuts.'},
+'Tuna (canned)':{g:'pr',sub:'pr',u:'grams',p:25,c:116,o:[50,100,150],junk:0,tip:'Cheapest high-protein food!'},
+'Sardines':{g:'pr',sub:'pr',u:'grams',p:21,c:208,o:[50,100],junk:0,tip:'Omega-3 rich — 2x a week.'},
+'Roasted Chana':{g:'pr',sub:'pr',u:'grams',p:6,c:120,o:[30,50,100],junk:0,tip:'Best night shift snack!'},
+'Sprouts':{g:'pr',sub:'pr',u:'cups',p:8,c:82,o:[0.5,1,2],junk:0,tip:'Raw for max nutrition.'},
+'Almonds':{g:'pr',sub:'pr',u:'pieces',p:0.6,c:14,o:[5,10,15,20],junk:0,tip:'10-12 pieces max.'},
+'Roasted Makhana':{g:'pr',sub:'pr',u:'cups',p:4,c:70,o:[0.5,1,2],junk:0,tip:'Best biscuit replacement!'},
+'Soya Chunks':{g:'pr',sub:'pr',u:'cups',p:20,c:180,o:[0.5,1],junk:0,tip:'Highest plant protein!'},
+'Greek Yogurt':{g:'pr',sub:'pr',u:'cups',p:17,c:100,o:[0.5,1],junk:0,tip:'Double protein of curd!'},
+'Banana':{g:'pr',sub:'pr',u:'pieces',p:1,c:89,o:[1,2],junk:0,tip:'Perfect pre-workout snack!'},
+'Oats':{g:'pr',sub:'pr',u:'cups',p:6,c:150,o:[0.5,1],junk:0,tip:'Best post-shift breakfast!'},
+};
+
+const CATLBL={si:'South Indian',ni:'North Indian',ch:'Chinese',st:'Street Food',sw:'Sweet',jk:'Junk',pr:'Protein'};
+const CATCSS={si:'cat-si',ni:'cat-ni',ch:'cat-ch',st:'cat-st',sw:'cat-sw',jk:'cat-jk',pr:'cat-pr'};
+const DB_MAP={'South Indian':'si','Tiffin':'si','Rice Dishes':'si','Curries':'si','Non-Veg':'si','North Indian':'ni','Chinese':'ch','Street Food':'st','Sweets':'sw','Junk Food':'jk','Proteins':'pr'};
+const SUB_MAP={'Tiffin':'tf','Rice Dishes':'rc','Curries':'cu','Non-Veg':'nv'};
+const QMAP={'Pre-Shift':['Chicken Chettinad','Boiled Egg','Dal Tadka','Chicken Biryani'],'During Shift':['Curd Rice','Bisi Bele Bath','Moong Dal','Pongal'],'Post-Shift':['Boiled Egg','Idli','Set Dosa','Greek Yogurt'],'Evening':['Rajma','Kadala Curry','Chole','Soya Chunks'],'Snack':['Roasted Chana','Roasted Makhana','Almonds','Sundal (Chana)']};
+
+let foods=[],waterG=0,curMeal='Pre-Shift',cravingType=-1,streak=0,selFood=null,selQty=null,curDb='South Indian';
+
+// TAB NAVIGATION
+function goTab(tab){
+  document.querySelectorAll('.tab-page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.bnav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  document.getElementById('nav-'+tab).classList.add('active');
+  if(tab==='browse')renderDb();
+}
+
+function selMeal(m){
+  curMeal=m;
+  document.querySelectorAll('#mealTabs .mtab').forEach(b=>b.classList.toggle('active',b.textContent===m));
+  renderQuick();
+}
+function renderQuick(){
+  const qa=document.getElementById('quickAdd');qa.innerHTML='';
+  (QMAP[curMeal]||[]).forEach(n=>{if(!F[n])return;const b=document.createElement('button');b.className='qbtn';b.textContent=n;b.onclick=()=>openQ(n);qa.appendChild(b);});
+}
+
+function onSearch(){
+  const v=document.getElementById('fsearch').value.trim().toLowerCase();
+  const sg=document.getElementById('sugs');
+  if(v.length<2){sg.style.display='none';return;}
+  const m=Object.entries(F).filter(([k])=>k.toLowerCase().includes(v)).slice(0,10);
+  if(!m.length){sg.style.display='none';return;}
+  sg.innerHTML=m.map(([n,f])=>`<div class="sug-item" onclick="pickS('${n.replace(/'/g,"\\'")}')">
+    <span>${n}<span class="scat ${CATCSS[f.g]||''}">${CATLBL[f.g]||''}</span></span>
+    <span class="sug-meta">${f.p}g P·${f.c}cal/${f.u}</span></div>`).join('');
+  sg.style.display='block';
+}
+function onKey(e){if(e.key==='Escape')document.getElementById('sugs').style.display='none';}
+function pickS(n){document.getElementById('sugs').style.display='none';document.getElementById('fsearch').value='';openQ(n);}
+
+function openQ(n){
+  const f=F[n];if(!f)return;
+  selFood=n;selQty=null;
+  document.getElementById('qName').textContent=n;
+  document.getElementById('qMeta').innerHTML=`<b>${f.p}g protein</b> · ${f.c} cal per ${f.u}<br>${f.junk?'⚠️ Junk food — try to avoid':'✅ Healthy choice'}<br><span style="font-size:11px;color:var(--text3)">${f.tip}</span>`;
+  document.getElementById('qUnit').textContent=f.u;
+  document.getElementById('qCustom').value='';
+  const opts=document.getElementById('qOpts');
+  opts.innerHTML=f.o.map(q=>`<button class="qopt" onclick="selQO(this,'${q}')">${q} ${f.u}</button>`).join('');
+  document.getElementById('qOverlay').classList.add('show');
+}
+function selQO(el,v){document.querySelectorAll('.qopt').forEach(b=>b.classList.remove('sel'));el.classList.add('sel');selQty=parseFloat(v);document.getElementById('qCustom').value='';}
+function closeQ(){document.getElementById('qOverlay').classList.remove('show');selFood=null;selQty=null;}
+function closeQOutside(e){if(e.target===document.getElementById('qOverlay'))closeQ();}
+
+function confirmQ(){
+  const cv=parseFloat(document.getElementById('qCustom').value);
+  if(cv>0)selQty=cv;
+  if(!selFood||!selQty){showToast('Please select a quantity!','junk');return;}
+  const f=F[selFood];
+  const protein=parseFloat((f.p*selQty).toFixed(1));
+  const calories=Math.round(f.c*selQty);
+  foods.push({name:`${selFood} (${selQty} ${f.u})`,meal:curMeal,protein,calories,junk:f.junk,tip:f.tip});
+  closeQ();render();giveFeedback(selFood,f,protein);
+  goTab('home');
+}
+
+const PRAISE=['Great choice!','Smart pick!','Well done!','Excellent!','Keep it up!','Nice going!','Healthy habit!'];
+function rnd(a){return a[Math.floor(Math.random()*a.length)];}
+function giveFeedback(n,f,p){
+  const tp=foods.reduce((a,x)=>a+x.protein,0);
+  const rem=Math.max(0,110-tp);
+  if(f.junk){showToast('⚠️ Logged. '+f.tip,'junk');}
+  else{showToast(rnd(PRAISE)+' +'+p.toFixed(0)+'g protein. '+(rem>0?'Need '+rem.toFixed(0)+'g more today.':'🎉 Protein target hit!'),'');}
+}
+function showToast(msg,type){
+  const t=document.getElementById('toast');t.textContent=msg;t.className='toast show'+(type?' '+type:'');
+  clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),4500);
+}
+function removeFood(i){foods.splice(i,1);render();}
+
+function logCraving(type){
+  cravingType=type;
+  if(type<2)streak++;else streak=0;
+  const msgs=['Zero cravings today — incredible! 🌟','You resisted — real willpower! 💪','Noted. Pack makhana tomorrow — you got this!'];
+  document.getElementById('cmsg').textContent=msgs[type];
+  document.getElementById('cmsg').style.color=type===2?'var(--red)':'var(--green2)';
+  [0,1,2].forEach(i=>document.getElementById('cb'+i).className='cbtn'+(i===type?(type===2?' gave-in':' resisted'):''));
+  const sd=document.getElementById('streakDiv');
+  if(streak>0){sd.style.display='block';sd.textContent='🔥 '+streak+' day clean streak!';}
+  else sd.style.display='none';
+  const msgs2=['Zero cravings! You are on fire! 🔥','Resisted! Pure willpower! 💪','Tomorrow pack makhana — that craving won\'t win again!'];
+  showToast(msgs2[type],type===2?'junk':'');
+}
+
+function switchDb(cat){
+  curDb=cat;
+  document.querySelectorAll('.dtab').forEach(b=>b.classList.toggle('active',b.textContent===cat));
+  renderDb();
+}
+function renderDb(){
+  const gKey=DB_MAP[curDb];const subKey=SUB_MAP[curDb];
+  const items=Object.entries(F).filter(([,f])=>f.g===gKey&&(subKey?f.sub===subKey:true));
+  document.getElementById('dbGrid').innerHTML=items.map(([n,f])=>`
+    <div class="ditem" onclick="openQ('${n.replace(/'/g,"\\'")}')">
+      <div class="dname">${n}</div>
+      <div class="dmeta">${f.p}g protein · ${f.c} cal/${f.u}</div>
+      <div class="dmeta">${f.junk?'⚠️ Junk':'✅ Healthy'}</div>
+    </div>`).join('');
+}
+
+function render(){
+  const tp=foods.reduce((a,f)=>a+f.protein,0);
+  const tc=foods.reduce((a,f)=>a+f.calories,0);
+  const jc=foods.filter(f=>f.junk).length;
+  const wl=(waterG*0.3).toFixed(1);
+  document.getElementById('sP').textContent=Math.round(tp)+'g';
+  document.getElementById('sC').textContent=Math.round(tc);
+  document.getElementById('sW').textContent=wl+'L';
+  document.getElementById('sJ').textContent=jc;
+  document.getElementById('jlbl').textContent=jc===0?'Zero junk!':'Swap tmrw!';
+  document.getElementById('bP').style.width=Math.min(100,(tp/110)*100).toFixed(0)+'%';
+  document.getElementById('bC').style.width=Math.min(100,(tc/1800)*100).toFixed(0)+'%';
+  document.getElementById('bW').style.width=Math.min(100,(waterG/10)*100).toFixed(0)+'%';
+  document.getElementById('bJ').style.width=Math.min(100,jc*20).toFixed(0)+'%';
+  // Ring
+  const pct=Math.min(1,tp/110);
+  const circumference=351.86;
+  document.getElementById('ringFill').style.strokeDashoffset=(circumference*(1-pct)).toFixed(2);
+  document.getElementById('ringVal').textContent=Math.round(tp)+'g';
+  // Food list
+  const fl=document.getElementById('foodList');
+  fl.innerHTML=foods.length===0
+    ?'<div style="text-align:center;padding:16px;color:var(--text3);font-size:13px">Tap "Log Food" below to start!</div>'
+    :foods.map((f,i)=>`<div class="fitem">
+      <div style="flex:1"><div class="fname">${f.name}</div><div class="fmeal-tag">${f.meal}</div></div>
+      <div class="fmacros"><span>${Math.round(f.protein)}g P</span><span>${Math.round(f.calories)}cal</span>
+      <span class="badge ${f.junk?'br':'bg'}">${f.junk?'Junk':'✓'}</span></div>
+      <button class="delbtn" onclick="removeFood(${i})">×</button></div>`).join('');
+  // Water
+  const wc=document.getElementById('wCircles');wc.innerHTML='';
+  for(let i=0;i<10;i++){
+    const d=document.createElement('div');d.className='wcirc'+(i<waterG?' wfill':'');
+    d.textContent=i<waterG?'💧':'';
+    d.onclick=()=>{waterG=(i<waterG)?i:i+1;render();if(waterG>0)showToast('💧 '+(waterG*0.3).toFixed(1)+'L. '+(waterG>=10?'3L target hit! 🎉':'Keep drinking!'),'water');};
+    wc.appendChild(d);
+  }
+  document.getElementById('wLbl').textContent=wl+' / 3L';
+}
+
+async function getAI(){
+  const btn=document.getElementById('aiBtn'),box=document.getElementById('aiBox');
+  btn.disabled=true;btn.textContent='Analysing your day...';
+  box.innerHTML='<span class="typing-dots">Your AI coach is thinking</span>';
+  const tp=Math.round(foods.reduce((a,f)=>a+f.protein,0));
+  const tc=Math.round(foods.reduce((a,f)=>a+f.calories,0));
+  const wl=(waterG*0.3).toFixed(1);
+  const junkItems=foods.filter(f=>f.junk).map(f=>f.name).join(', ')||'none';
+  const foodLog=foods.length?foods.map(f=>`${f.name}(${f.meal}):${Math.round(f.protein)}gP,${Math.round(f.calories)}cal`).join('; '):'Nothing logged';
+  const cravingStr=['No craving','Resisted craving','Ate junk'][cravingType]||'Not recorded';
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',headers:{'Content-Type':'application/json','anthropic-version':'2023-06-01'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,
+        messages:[{role:'user',content:`You are a warm nutrition coach for a night shift worker in Chennai, Tamil Nadu.
+Profile: Male,166cm,93kg,BMI 33.7,target 70kg. Night shift 13 years. Loves South Indian food. Struggles with biscuit cravings.
+Targets: protein 110g/day, calories 1700-1900, water 3L.
+Today: ${foodLog} | Protein:${tp}g | Calories:${tc} | Water:${wl}L | Junk:${junkItems} | Craving:${cravingStr}
+Write a friendly 160-word analysis in natural paragraphs (no bullet points). Cover: protein gap + 1-2 South Indian dishes to eat now, junk swap if applicable, next meal suggestion (specific dish), one warm night-shift tip. Like a supportive Tamil friend who is a nutritionist.`}]})
+    });
+    if(!res.ok){box.textContent='API error ('+res.status+'). Please try again.';return;}
+    const data=await res.json();
+    box.textContent=data?.content?.find(b=>b.type==='text')?.text||'Could not get response.';
+  }catch(e){box.textContent='Connection error. Please check your internet and try again.';}
+  btn.disabled=false;btn.textContent='🤖 Get AI Analysis for Today';
+}
+
+document.addEventListener('click',e=>{if(!e.target.closest('.search-wrap'))document.getElementById('sugs').style.display='none';});
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
+renderQuick();render();
+</script>
+</body>
+</html>

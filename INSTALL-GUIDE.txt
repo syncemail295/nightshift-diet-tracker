@@ -1,0 +1,103 @@
+# 🌙 NightShift Diet Tracker — Installation Guide
+
+## ──────────────────────────────────
+## OPTION 1: Add to Phone Right Now (2 minutes, NO installation needed)
+## ──────────────────────────────────
+
+1. Open Chrome browser on your Android phone
+2. Go to: https://claude.ai  and open this conversation
+3. Scroll to the food tracker widget
+4. Tap the 3 dots menu (⋮) in Chrome → tap "Add to Home Screen"
+5. Tap "Add" — done! An icon appears on your home screen.
+6. Tap it — it opens full screen like a real app!
+
+✅ Works instantly, no signup, no app store needed.
+
+
+## ──────────────────────────────────
+## OPTION 2: Host on GitHub Pages (Free — gives you a real URL)
+## ──────────────────────────────────
+
+STEP 1 — Create a free GitHub account
+  → Go to: https://github.com/signup
+  → Sign up with your email
+
+STEP 2 — Create a new repository
+  → Click the "+" button at top right
+  → Click "New repository"
+  → Name it: nightshift-diet-tracker
+  → Make sure "Public" is selected
+  → Check "Add a README file"
+  → Click "Create repository"
+
+STEP 3 — Upload the app files
+  → Inside your new repo, click "Add file" → "Upload files"
+  → Upload ALL files from the ZIP you downloaded:
+     - index.html
+     - manifest.json
+     - sw.js
+     - icons/ folder (with icon-192.png and icon-512.png)
+  → Scroll down, click "Commit changes"
+
+STEP 4 — Enable GitHub Pages
+  → Click "Settings" tab in your repo
+  → Scroll down to "Pages" in the left menu
+  → Under "Source" select "Deploy from a branch"
+  → Under "Branch" select "main" and click Save
+  → Wait 2 minutes
+
+STEP 5 — Get your app URL
+  → Go back to Settings → Pages
+  → You will see: "Your site is live at https://YOUR-USERNAME.github.io/nightshift-diet-tracker"
+  → Open this URL on your phone!
+
+STEP 6 — Install on phone
+  → Open the URL in Chrome on your Android phone
+  → Tap ⋮ menu → "Add to Home Screen"
+  → Done! Installs like an app with full screen!
+
+
+## ──────────────────────────────────
+## OPTION 3: Convert to Real APK (using PWABuilder)
+## ──────────────────────────────────
+
+Do this AFTER completing Option 2 and getting your GitHub Pages URL.
+
+STEP 1 → Go to: https://www.pwabuilder.com
+STEP 2 → Paste your GitHub Pages URL in the box → click "Start"
+STEP 3 → Wait for it to analyse your app (shows a score)
+STEP 4 → Click "Package For Stores"
+STEP 5 → Click "Android" → click "Generate Package"
+STEP 6 → Download the .apk file to your PC
+STEP 7 → Transfer the APK to your phone via WhatsApp or USB
+STEP 8 → On your phone: go to Settings → Security → Allow Unknown Sources
+STEP 9 → Open the APK file on your phone → tap Install
+STEP 10 → App installs! Find it in your app drawer.
+
+⚠️ IMPORTANT for Step 8:
+  On newer Android:
+  → Settings → Apps → Special App Access → Install Unknown Apps
+  → Select your File Manager or Chrome → Enable "Allow from this source"
+
+
+## ──────────────────────────────────
+## WHICH OPTION IS BEST FOR YOU?
+## ──────────────────────────────────
+
+✅ FASTEST     → Option 1 (2 minutes, works right now)
+✅ SHAREABLE   → Option 2 (share the URL with family/friends)
+✅ REAL APK    → Option 3 (genuine Android app file)
+
+All 3 options give you the SAME app with:
+  • 200+ South Indian, North Indian, Chinese foods
+  • Smart quantity picker with instant feedback
+  • AI Nutrition Coach powered by Claude AI
+  • Water tracking, craving tracker, streak counter
+  • Night shift specific tips
+  • Works offline (after first load)
+  • Dark mode support
+
+## ──────────────────────────────────
+## NEED HELP?
+## ──────────────────────────────────
+Come back to this Claude conversation and ask — happy to help!
